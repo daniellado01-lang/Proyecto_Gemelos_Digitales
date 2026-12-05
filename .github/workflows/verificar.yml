@@ -1,0 +1,25 @@
+name: Verificar el gemelo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar modelos, telemetría y órdenes
+        run: python3 -m unittest -v
+      - name: Levantar el activo y el gemelo
+        run: docker compose up -d --build
+      - name: Reproducir la defensa desde el panel y sus APIs
+        run: python3 verify_deployment.py
+      - name: Mostrar registros si falla el ensayo
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Parar el entorno de prueba
+        if: always()
+        run: docker compose down -v
