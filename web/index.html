@@ -26,6 +26,16 @@ el('compare').onclick=()=>act(async()=>{invalidate();let p=await api('/compare',
 el('result').textContent=(p.gain>0?'Conviene valorar el traslado. ':'Conviene mantener las bicis donde están. ')+p.before+' → '+p.after+' minutos críticos esperados. Ahorro medio: '+p.gain+'; intervalo empírico P10–P90: '+p.interval.join(' a ')+'. Empeora en el '+Math.round(p.worse*100)+' % de '+p.n+' días comparables. Trayecto estimado: '+p.delay+' min.';
 el('effects').innerHTML='<table><tr><th>Estación afectada</th><th>Minutos evitados</th></tr>'+p.stations.map((v,i)=>v?'<tr><td>'+state.stations[i].name+'</td><td>'+v+'</td></tr>':'').join('')+'</table>'});
 el('accept').onclick=()=>act(async()=>{await api('/move',proposal);invalidate();el('result').textContent='Orden aceptada. Reproduce el episodio para ver la entrega.'});
+const suggest=document.createElement('button');
+suggest.textContent='Buscar el mejor traslado';
+el('compare').before(suggest);
+suggest.onclick=()=>act(async()=>{
+  invalidate();
+  const p=await api('/recommend',{qty:+el('qty').value});
+  if(p.a===null){el('result').textContent='Mantener el reparto actual da el mejor resultado esperado.';return}
+  el('a').value=p.a;el('b').value=p.b;
+  el('compare').click();
+});
 document.querySelectorAll('[data-cmd]').forEach(x=>x.onclick=()=>act(async()=>{await api('/'+x.dataset.cmd,{});if(x.dataset.cmd==='reset')invalidate()}));
 fetch('/station.gltf').then(r=>r.json()).then(j=>{geometria=j;geometry()});refresh();setInterval(refresh,1000);
 </script></html>

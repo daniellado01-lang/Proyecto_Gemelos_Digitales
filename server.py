@@ -7,6 +7,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import closing
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,6 +18,7 @@ from prepare import DATA, ROOT
 H=None
 LOCK=threading.RLock()
 LAST={}
+STOP=threading.Event()
 ASSET=os.getenv("ASSET_URL","http://127.0.0.1:8766")
 DB=ROOT/"runtime"/"telemetry.db"
 
@@ -33,9 +35,9 @@ def request_asset(path, body=None):
 
 def poll():
     DB.parent.mkdir(exist_ok=True)
-    with sqlite3.connect(DB) as db:
+    with closing(sqlite3.connect(DB)) as db:
         db.execute("CREATE TABLE IF NOT EXISTS frames(id INTEGER PRIMARY KEY, received TEXT, payload TEXT)")
-        while True:
+        while not STOP.is_set():
             try:
                 frame=request_asset("/sample")
                 now=datetime.now(timezone.utc).isoformat()
@@ -47,7 +49,7 @@ def poll():
             except (OSError,ValueError):
                 with LOCK:
                     LAST.update(Q=False)
-            time.sleep(1)
+            STOP.wait(1)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -82,18 +84,32 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 return dict(LAST,stations=H.stations)
         if path=="/history" and method=="GET":
-            with sqlite3.connect(DB) as db:
+            with closing(sqlite3.connect(DB)) as db:
                 return [dict(received=r,payload=json.loads(p)) for r,p in db.execute(
                     "SELECT received,payload FROM frames ORDER BY id DESC LIMIT 30")]
         if path=="/metrics" and method=="GET":
             return {p.stem:json.loads(p.read_text()) for p in DATA.glob("*validation.json")}
         if path in ("/reset","/start","/pause","/step","/move") and method=="POST":
             return request_asset(path,body)
-        if path=="/compare" and method=="POST":
+        if path in ("/compare","/recommend") and method=="POST":
             with LOCK:
                 if not LAST.get("Q") or not LAST.get("K"):
                     raise ValueError("Falta telemetría válida.")
                 f=LAST["frame"]
+            if path=="/recommend":
+                qty=body.get("qty",3)
+                if type(qty) is not int or not 1<=qty<=6 or f["order"]:
+                    raise ValueError("Revisa la cantidad o reinicia el episodio.")
+                t=datetime.fromisoformat(f["time"]).replace(tzinfo=None)
+                best={"gain":0,"version":f["version"],"a":None,"b":None}
+                for a,available in enumerate(f["stock"]):
+                    for b,occupied in enumerate(f["stock"]):
+                        if a==b or available<qty or f["caps"][b]-occupied<qty or H.delay(a,b)>30-f["minute"]:
+                            continue
+                        result=compare(H,t,f["stock"],f["caps"],a,b,qty,30-f["minute"])
+                        if result["gain"]>best["gain"]:
+                            best=dict(result,a=a,b=b,version=f["version"])
+                return best
             a,b,n=[body[k] for k in ("a","b","qty")]
             if not all(type(x) is int for x in (a,b,n)) or not(0<=a<len(H.caps) and 0<=b<len(H.caps) and 1<=n<=6):
                 raise ValueError("Revisa las estaciones y la cantidad (1–6).")

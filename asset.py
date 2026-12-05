@@ -12,7 +12,7 @@ class Asset:
         self.reset()
 
     def reset(self):
-        self.begin = datetime(2016,2,17,8,0)
+        self.begin = datetime(2016,2,17,18,0)
         rows=self.obs.get(self.begin.isoformat(timespec="minutes"),{})
         if len(rows)==len(self.h.stations):
             self.stock=[rows[s["id"]][0] for s in self.h.stations]
