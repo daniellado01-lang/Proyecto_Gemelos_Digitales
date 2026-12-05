@@ -1,0 +1,7 @@
+*
+!*.py
+!data/
+!data/**
+!web/
+!web/**
+!Dockerfile
