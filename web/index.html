@@ -19,7 +19,7 @@ el('map').innerHTML=st.map((s,i)=>'<g tabindex="0" role="button" aria-label="'+s
 el('map').querySelectorAll('g').forEach(g=>{g.onclick=()=>{selected=Number(g.dataset.i);draw()};g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}});
 let s=st[selected];el('station').textContent=s.name;el('detail').textContent='SF.'+s.id+'.bikes · '+f.stock[selected]+' bicicletas · '+(f.caps[selected]-f.stock[selected])+' plazas libres. Los anclajes representan cantidades agregadas.';geometry();
 if(proposal&&(!state.Q||JSON.stringify(proposal.version)!==JSON.stringify(f.version)))invalidate()}
-async function refresh(){try{state=await api('/state');if(!state.frame){el('quality').textContent='Esperando al activo';return}if(!el('a').options.length){for(let id of ['a','b'])state.stations.forEach((s,i)=>el(id).add(new Option(s.name,i)));el('a').value=1}draw()}catch(e){el('quality').textContent='Sin conexión';invalidate()}}
+async function refresh(){try{state=await api('/state');if(!state.frame){el('quality').textContent='Esperando al activo';return}if(!el('a').options.length){for(let id of ['a','b'])state.stations.forEach((s,i)=>el(id).add(new Option(s.name,i)));el('a').value=0;el('b').value=1}draw()}catch(e){el('quality').textContent='Sin conexión';invalidate()}}
 function input(){return {a:+el('a').value,b:+el('b').value,qty:+el('qty').value}}
 async function act(fn){try{el('msg').textContent='';await fn()}catch(e){el('msg').textContent=e.message}}
 el('compare').onclick=()=>act(async()=>{invalidate();let p=await api('/compare',input());proposal={...input(),version:p.version,key:crypto.randomUUID()};el('accept').disabled=false;
