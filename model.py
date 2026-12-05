@@ -78,11 +78,12 @@ def simulate(stock, caps, path, move=None):
     return stock, burden, cargo
 
 
-def compare(history, t, stock, caps, a, b, amount):
+def compare(history, t, stock, caps, a, b, amount, remaining=30):
     eta = history.delay(a, b)
     pairs = []
     effects = []
     for path in history.scenarios(t):
+        path=path[:remaining]
         before = simulate(stock, caps, path)[1]
         after = simulate(stock, caps, path, (a, b, amount, eta))[1]
         pairs.append((sum(before), sum(after)))

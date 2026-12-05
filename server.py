@@ -100,7 +100,7 @@ class Handler(BaseHTTPRequestHandler):
             if f["minute"]+H.delay(a,b)>30 or f["order"]:
                 raise ValueError("El traslado queda fuera del episodio o ya hay una orden.")
             t=datetime.fromisoformat(f["time"]).replace(tzinfo=None)
-            return dict(compare(H,t,f["stock"],f["caps"],a,b,n),version=f["version"])
+            return dict(compare(H,t,f["stock"],f["caps"],a,b,n,30-f["minute"]),version=f["version"])
         if method=="GET" and path in ("/","/station.gltf","/slides"):
             file={"/":"index.html","/station.gltf":"station.gltf","/slides":"slides.html"}[path]
             return (ROOT/"web"/file).read_bytes()
