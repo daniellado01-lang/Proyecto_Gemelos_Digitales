@@ -1,0 +1,14 @@
+{
+  "inicio_prueba": "2016-02-15",
+  "fin_exclusivo": "2016-02-29",
+  "horizonte_min": 30,
+  "estacion_ventanas": 6710,
+  "MAE": {
+    "modelo_salidas": 0.3937,
+    "ultima_media_hora_salidas": 0.4799,
+    "cero_salidas": 0.4346,
+    "modelo_llegadas": 0.385,
+    "ultima_media_hora_llegadas": 0.4952,
+    "cero_llegadas": 0.4566
+  }
+}
