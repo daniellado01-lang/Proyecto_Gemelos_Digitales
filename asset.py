@@ -1,0 +1,74 @@
+"""Activo simulado, reloj, telemetría y ejecución de la orden de traslado."""
+import uuid
+from datetime import datetime, timedelta, timezone
+from model import tick
+from occupation import observations
+
+
+class Asset:
+    def __init__(self, history):
+        self.h = history
+        self.obs = observations()
+        self.reset()
+
+    def reset(self):
+        self.begin = datetime(2016,2,17,8,0)
+        rows=self.obs.get(self.begin.isoformat(timespec="minutes"),{})
+        if len(rows)==len(self.h.stations):
+            self.stock=[rows[s["id"]][0] for s in self.h.stations]
+            self.caps=[sum(rows[s["id"]]) for s in self.h.stations]
+            self.origin="Ocupación medida al inicio"
+        else:
+            self.caps=self.h.caps.copy()
+            self.stock=[max(1,c//2) for c in self.caps]
+            self.stock[self.h.index[50]]=1
+            self.origin="Inventario inicial de ensayo; viajes históricos"
+        self.ref=self.stock.copy()
+        self.score=self.ref_score=self.minute=self.cargo=0
+        self.running=False
+        self.order=None
+        self.path=self.h.path(self.begin)
+        self.run_id=uuid.uuid4().hex
+        self.clock=self.begin
+        self.revision=0
+
+    def step(self):
+        if self.minute>=30:
+            self.running=False
+            return
+        events=self.path[self.minute]
+        tick(self.stock,self.caps,events)
+        tick(self.ref,self.caps,events)
+        self.minute+=1
+        self.clock+=timedelta(minutes=1)
+        if self.order and self.minute>=self.order["arrival"]:
+            b=self.order["b"]
+            unload=min(self.cargo,self.caps[b]-self.stock[b])
+            self.stock[b]+=unload
+            self.cargo-=unload
+        self.score+=sum(v in (0,c) for v,c in zip(self.stock,self.caps))
+        self.ref_score+=sum(v in (0,c) for v,c in zip(self.ref,self.caps))
+        self.running=self.running and self.minute<30
+        self.revision+=1
+
+    def move(self, body):
+        if self.order and self.order["key"]==body["key"]:
+            return
+        if body["version"] != [self.run_id,self.revision] or self.order or self.minute>=30:
+            raise ValueError("El estado ha cambiado. Pausa y vuelve a comparar.")
+        a,b,qty=[body[k] for k in ("a","b","qty")]
+        if not all(type(x) is int for x in (a,b,qty)) or not (0<=a<len(self.stock) and 0<=b<len(self.stock)):
+            raise ValueError("Estación o cantidad no válida.")
+        eta=self.h.delay(a,b)
+        if a==b or not 1<=qty<=min(6,self.stock[a],self.caps[b]-self.stock[b]) or eta+self.minute>30:
+            raise ValueError("El traslado supera el tiempo, las plazas o las bicicletas disponibles.")
+        self.order=dict(a=a,b=b,arrival=self.minute+eta,key=body["key"])
+        self.stock[a]-=qty
+        self.cargo=qty
+        self.revision+=1
+
+    def sample(self):
+        return dict(version=[self.run_id,self.revision],time=self.clock.isoformat()+"-08:00",
+                    sent=datetime.now(timezone.utc).isoformat(), stock=self.stock.copy(), caps=self.caps.copy(),
+                    ref=self.ref.copy(),score=self.score,ref_score=self.ref_score,minute=self.minute,
+                    running=self.running,order=self.order,cargo=self.cargo,origin=self.origin)

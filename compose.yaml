@@ -1,0 +1,15 @@
+services:
+  activo:
+    build: .
+    command: ["python","server.py","asset","--bind","0.0.0.0"]
+  gemelo:
+    build: .
+    depends_on: [activo]
+    environment:
+      ASSET_URL: http://activo:8766
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - historial:/app/runtime
+volumes:
+  historial:
