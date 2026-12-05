@@ -17,9 +17,9 @@ Se exportaron los ficheros versionados con git archive a una carpeta temporal va
 | Histórico, soporte visual y métricas | Correcto | Respondieron /history, /metrics, /station.gltf, el panel y las diapositivas |
 | Copia y restauración | Correcto | SQLite devolvió ok en las dos comprobaciones de integridad |
 | Configuración de Compose | Correcto | docker compose config validó la configuración |
-| Segundo equipo con contenedores | Requiere ejecución independiente | La comprobación de aceptación se puede repetir en Linux con docker compose up --build -d y python3 verify_deployment.py |
+| Segundo equipo con contenedores | Correcto | GitHub Actions construyó las dos imágenes en Ubuntu, arrancó el sistema y completó la prueba HTTP con Docker Compose |
 
-Los requisitos REQ-0001 a REQ-0023 cuentan con evidencia local por prueba, análisis o inspección. REQ-0024 corresponde al arranque con contenedores en otro equipo. La revisión de la configuración por sí sola resulta insuficiente para acreditarlo. El historial de ejecuciones de GitHub Actions permite contrastar los resultados posteriores al cierre de este informe.
+Los requisitos REQ-0001 a REQ-0023 cuentan con evidencia local por prueba, análisis o inspección. REQ-0024 se verificó en un segundo equipo con contenedores. El registro del 5 de diciembre conserva los pasos de construcción, despliegue, prueba y parada. [Ejecución en Ubuntu](https://github.com/daniellado01-lang/Proyecto_Gemelos_Digitales/actions/runs/47564592445)
 
 ## Incidencias y criterios de aceptación
 

@@ -17,6 +17,8 @@ jobs:
         run: docker compose up -d --build
       - name: Reproducir la defensa desde el panel y sus APIs
         run: python3 verify_deployment.py
+      - name: Autorizar el traslado en Chrome y mostrar las diapositivas
+        run: python3 verify_panel.py
       - name: Mostrar registros si falla el ensayo
         if: failure()
         run: docker compose logs --tail=80
