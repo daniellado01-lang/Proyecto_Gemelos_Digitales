@@ -3,3 +3,4 @@ __pycache__/
 raw/
 runtime/
 *.tmp
+copia.db
