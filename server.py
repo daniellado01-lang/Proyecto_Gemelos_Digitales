@@ -169,6 +169,7 @@ if __name__=="__main__":
     arg=argparse.ArgumentParser()
     arg.add_argument("role",choices=["all","asset","twin"],nargs="?",default="all")
     arg.add_argument("--bind",default="127.0.0.1")
+    arg.add_argument("--open",action="store_true",help="Abrir el panel al arrancar")
     args=arg.parse_args()
     H=History()
     if args.role in ("all","asset"):
@@ -177,4 +178,8 @@ if __name__=="__main__":
         else: threading.Thread(target=active.serve_forever,daemon=True).start()
     if args.role in ("all","twin"):
         print("Panel en http://localhost:8765",flush=True)
-        launch(8765,None,args.bind).serve_forever()
+        panel=launch(8765,None,args.bind)
+        if args.open:
+            import webbrowser
+            threading.Timer(.5,webbrowser.open,args=("http://localhost:8765",)).start()
+        panel.serve_forever()

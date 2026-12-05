@@ -4,6 +4,14 @@
 
 ## Alcance
 
+En Windows, abre **Iniciar.cmd**. Desde una terminal puedes ejecutar **python server.py** y abrir http://localhost:8765. El conjunto de datos está incluido. La [guía de arranque y defensa](docs/Operacion.md) explica también el despliegue con Docker.
+
+- [Diseño y concepto de operación](docs/Diseno.md)
+- [Requisitos y trazabilidad](docs/Requisitos.md)
+- [Modelos y validación temporal](docs/Modelos.md)
+- [Resultados de las pruebas](docs/Pruebas.md)
+- [Presentación para la defensa](web/slides.html), disponible en http://localhost:8765/slides durante la demo
+
 Un operador, una furgoneta y un horizonte de treinta minutos. La intervención se ejecuta sobre el activo simulado. Los históricos permiten contrastar las predicciones con mediciones de estaciones reales.
 
 ## Fuente
