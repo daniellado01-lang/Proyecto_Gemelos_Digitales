@@ -1,0 +1,81 @@
+{
+  "stock_mae_por_estacion": {
+    "50": 1.2683,
+    "74": 0.7946,
+    "42": 0.5488,
+    "56": 0.4962,
+    "41": 0.4741,
+    "51": 0.7927,
+    "75": 0.5355,
+    "55": 0.7179,
+    "48": 0.4585,
+    "49": 0.5071
+  },
+  "mejora_sobre_persistencia_IC95_bootstrap_dias": [
+    -0.031,
+    0.0422
+  ],
+  "MAE_reconstruccion_con_viajes_conocidos": 0.2834,
+  "episodios": [
+    {
+      "origen": "Harry Bridges Plaza (Ferry Building)",
+      "destino": "Steuart at Market",
+      "estimacion": {
+        "before": 10.93,
+        "after": 3.53,
+        "gain": 7.4,
+        "worse": 0.0,
+        "interval": [
+          0,
+          15
+        ],
+        "n": 30,
+        "delay": 3,
+        "stations": [
+          0.17,
+          7.23,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "sin": 23,
+      "con": 0
+    },
+    {
+      "origen": "Clay at Battery",
+      "destino": "Harry Bridges Plaza (Ferry Building)",
+      "estimacion": {
+        "before": 10.93,
+        "after": 20.43,
+        "gain": -9.5,
+        "worse": 0.667,
+        "interval": [
+          -29,
+          0
+        ],
+        "n": 30,
+        "delay": 5,
+        "stations": [
+          -3.13,
+          0,
+          0,
+          0,
+          -6.37,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "sin": 23,
+      "con": 56
+    }
+  ]
+}
