@@ -42,7 +42,7 @@ def prepare():
     with source("station") as file:
         stations = [dict(id=int(r["station_id"]), name=r["name"], cap=int(r["dockcount"]),
                          lat=float(r["lat"]), lon=float(r["long"])) for r in csv.DictReader(file)
-                    if r["landmark"] == "San Francisco" and datetime.strptime(r["installation"], "%m/%d/%Y").date().isoformat() <= START]
+                    if r["landmark"] == "San Francisco" and installed(r["installation"])]
     anchor = next(s for s in stations if s["id"] == 50)
     zone = sorted(stations, key=lambda s: km(anchor, s))[:10]
     (DATA / "stations.json").write_text(json.dumps(zone, indent=2), encoding="utf8")
@@ -62,6 +62,15 @@ def prepare():
         writer.writerow(["time", "station", "effect", "trip"])
         writer.writerows(sorted(events))
     print(len(events), "salidas y llegadas registradas")
+
+
+def installed(value):
+    for fmt in ("%m/%d/%Y", "%m/%d/%y"):
+        try:
+            return datetime.strptime(value, fmt).date().isoformat() <= START
+        except ValueError:
+            continue
+    return False  # Fecha ambigua en el inventario de origen.
 
 
 if __name__ == "__main__":

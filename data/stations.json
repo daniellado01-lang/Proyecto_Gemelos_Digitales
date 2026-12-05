@@ -1,0 +1,72 @@
+[
+  {
+    "id": 50,
+    "name": "Harry Bridges Plaza (Ferry Building)",
+    "cap": 23,
+    "lat": 37.795392,
+    "lon": -122.394203
+  },
+  {
+    "id": 74,
+    "name": "Steuart at Market",
+    "cap": 23,
+    "lat": 37.794139,
+    "lon": -122.394434
+  },
+  {
+    "id": 42,
+    "name": "Davis at Jackson",
+    "cap": 15,
+    "lat": 37.79728,
+    "lon": -122.398436
+  },
+  {
+    "id": 56,
+    "name": "Beale at Market",
+    "cap": 19,
+    "lat": 37.792251,
+    "lon": -122.397086
+  },
+  {
+    "id": 41,
+    "name": "Clay at Battery",
+    "cap": 15,
+    "lat": 37.795001,
+    "lon": -122.39997
+  },
+  {
+    "id": 51,
+    "name": "Embarcadero at Folsom",
+    "cap": 19,
+    "lat": 37.791464,
+    "lon": -122.391034
+  },
+  {
+    "id": 75,
+    "name": "Mechanics Plaza (Market at Battery)",
+    "cap": 19,
+    "lat": 37.7913,
+    "lon": -122.399051
+  },
+  {
+    "id": 55,
+    "name": "Temporary Transbay Terminal (Howard at Beale)",
+    "cap": 23,
+    "lat": 37.789756,
+    "lon": -122.394643
+  },
+  {
+    "id": 48,
+    "name": "Embarcadero at Vallejo",
+    "cap": 15,
+    "lat": 37.799953,
+    "lon": -122.398525
+  },
+  {
+    "id": 49,
+    "name": "Spear at Folsom",
+    "cap": 19,
+    "lat": 37.790302,
+    "lon": -122.390637
+  }
+]
