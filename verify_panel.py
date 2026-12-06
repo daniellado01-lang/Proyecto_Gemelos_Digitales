@@ -42,10 +42,10 @@ def main():
             def js(script):
                 return command(path+"/execute/sync",{"script":script,"args":[]})
             command(path+"/url",{"url":"http://127.0.0.1:8765/"})
-            wait(lambda:js("return document.querySelectorAll('#map g').length===10"))
+            wait(lambda:js("return document.querySelectorAll('#station-pins g').length===10"))
             js("document.querySelector('[data-cmd=reset]').click()")
             wait(lambda:js("return document.querySelector('#clock').textContent.includes('minuto 0/30')"))
-            js("document.querySelector('#map g:nth-child(2)').dispatchEvent(new MouseEvent('click'))")
+            js("document.querySelector('#station-pins g:nth-child(2)').dispatchEvent(new MouseEvent('click'))")
             assert "Steuart" in js("return document.querySelector('#station').textContent")
             js("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Buscar el mejor')).click()")
             wait(lambda:js("return !document.querySelector('#accept').disabled"))

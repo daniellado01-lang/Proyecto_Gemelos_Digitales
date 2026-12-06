@@ -1,5 +1,6 @@
 """Activo simulado, reloj, telemetría y ejecución de la orden de traslado."""
 import uuid
+from time import monotonic
 from datetime import datetime, timedelta, timezone
 from model import tick
 from occupation import observations
@@ -26,6 +27,8 @@ class Asset:
         self.ref=self.stock.copy()
         self.score=self.ref_score=self.minute=self.cargo=0
         self.running=False
+        self.elapsed=0.0
+        self.resumed=monotonic()
         self.order=None
         self.activity=[]
         self.path=self.h.path(self.begin)
@@ -53,6 +56,21 @@ class Asset:
         self.ref_score+=sum(v in (0,c) for v,c in zip(self.ref,self.caps))
         self.running=self.running and self.minute<30
         self.revision+=1
+        self.elapsed=0.0
+        self.resumed=monotonic()
+
+    def phase(self):
+        seconds=self.elapsed + (monotonic()-self.resumed if self.running else 0)
+        return min(1.0, seconds/2)
+
+    def play(self):
+        if not self.running and self.minute<30:
+            self.resumed=monotonic()
+            self.running=True
+
+    def pause(self):
+        self.elapsed=2*self.phase()
+        self.running=False
 
     def move(self, body):
         if self.order and self.order["key"]==body["key"]:
@@ -83,4 +101,4 @@ class Asset:
                     sent=datetime.now(timezone.utc).isoformat(), stock=self.stock.copy(), caps=self.caps.copy(),
                     ref=self.ref.copy(),score=self.score,ref_score=self.ref_score,minute=self.minute,
                     running=self.running,order=self.order,cargo=self.cargo,origin=self.origin,
-                    activity=self.activity.copy())
+                    activity=self.activity.copy(),phase=self.phase())

@@ -75,8 +75,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise KeyError(path)
                 if path=="/move": asset.move(body)
                 elif path=="/reset": asset.reset()
-                elif path=="/start": asset.running=asset.minute<30
-                elif path=="/pause": asset.running=False
+                elif path=="/start": asset.play()
+                elif path=="/pause": asset.pause()
                 elif path=="/step": asset.step()
                 else: raise KeyError(path)
                 return asset.sample()
@@ -117,8 +117,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("El traslado queda fuera del episodio o ya hay una orden.")
             t=datetime.fromisoformat(f["time"]).replace(tzinfo=None)
             return dict(compare(H,t,f["stock"],f["caps"],a,b,n,30-f["minute"]),version=f["version"])
-        if method=="GET" and path in ("/","/station.gltf","/slides"):
-            file={"/":"index.html","/station.gltf":"station.gltf","/slides":"slides.html"}[path]
+        if method=="GET" and path in ("/","/station.gltf","/slides","/ferry-map.json","/panel.js"):
+            file={"/":"index.html","/station.gltf":"station.gltf","/slides":"slides.html",
+                  "/ferry-map.json":"ferry-map.json","/panel.js":"panel.js"}[path]
             return (ROOT/"web"/file).read_bytes()
         raise KeyError(path)
 
@@ -135,7 +136,8 @@ class Handler(BaseHTTPRequestHandler):
         binary=isinstance(value,bytes)
         content=value if binary else json.dumps(value,ensure_ascii=False).encode()
         self.send_response(status)
-        mime="text/html" if binary and self.path!="/station.gltf" else "application/json"
+        mime={"/":"text/html","/slides":"text/html","/panel.js":"text/javascript"}.get(
+            self.path.split("?")[0],"application/json") if binary else "application/json"
         self.send_header("Content-Type",mime+"; charset=utf-8")
         self.send_header("Cache-Control","no-store")
         self.send_header("Content-Length",str(len(content)))
@@ -156,9 +158,9 @@ def launch(port,asset,bind):
     if asset:
         def clock():
             while True:
-                time.sleep(2)
+                time.sleep(.05)
                 with srv.state_lock:
-                    if asset.running: asset.step()
+                    if asset.running and asset.phase()>=1: asset.step()
         threading.Thread(target=clock,daemon=True).start()
     else:
         threading.Thread(target=poll,daemon=True).start()
