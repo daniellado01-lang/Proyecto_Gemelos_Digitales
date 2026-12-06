@@ -27,6 +27,7 @@ class Asset:
         self.score=self.ref_score=self.minute=self.cargo=0
         self.running=False
         self.order=None
+        self.activity=[]
         self.path=self.h.path(self.begin)
         self.run_id=uuid.uuid4().hex
         self.clock=self.begin
@@ -37,15 +38,17 @@ class Asset:
             self.running=False
             return
         events=self.path[self.minute]
-        tick(self.stock,self.caps,events)
-        tick(self.ref,self.caps,events)
         self.minute+=1
         self.clock+=timedelta(minutes=1)
+        tick(self.stock,self.caps,events,self.record_ride)
+        tick(self.ref,self.caps,events)
         if self.order and self.minute>=self.order["arrival"]:
             b=self.order["b"]
             unload=min(self.cargo,self.caps[b]-self.stock[b])
             self.stock[b]+=unload
             self.cargo-=unload
+            if unload:
+                self.record("unload",b,unload)
         self.score+=sum(v in (0,c) for v,c in zip(self.stock,self.caps))
         self.ref_score+=sum(v in (0,c) for v,c in zip(self.ref,self.caps))
         self.running=self.running and self.minute<30
@@ -62,13 +65,22 @@ class Asset:
         eta=self.h.delay(a,b)
         if a==b or not 1<=qty<=min(6,self.stock[a],self.caps[b]-self.stock[b]) or eta+self.minute>30:
             raise ValueError("El traslado supera el tiempo, las plazas o las bicicletas disponibles.")
-        self.order=dict(a=a,b=b,arrival=self.minute+eta,key=body["key"])
+        self.order=dict(a=a,b=b,departure=self.minute,arrival=self.minute+eta,key=body["key"])
         self.stock[a]-=qty
         self.cargo=qty
+        self.record("load",a,qty)
         self.revision+=1
+
+    def record(self, kind, station, quantity):
+        self.activity.append(dict(kind=kind, station=station, quantity=quantity,
+                                  time=self.clock.strftime("%H:%M")))
+
+    def record_ride(self, station, delta):
+        self.record("return" if delta>0 else "pickup",station,1)
 
     def sample(self):
         return dict(version=[self.run_id,self.revision],time=self.clock.isoformat()+"-08:00",
                     sent=datetime.now(timezone.utc).isoformat(), stock=self.stock.copy(), caps=self.caps.copy(),
                     ref=self.ref.copy(),score=self.score,ref_score=self.ref_score,minute=self.minute,
-                    running=self.running,order=self.order,cargo=self.cargo,origin=self.origin)
+                    running=self.running,order=self.order,cargo=self.cargo,origin=self.origin,
+                    activity=self.activity.copy())

@@ -52,9 +52,12 @@ def counts(path, n):
     return result
 
 
-def tick(stock, caps, events):
+def tick(stock, caps, events, on_change=None):
     for i, delta in events:
-        stock[i] = min(caps[i], max(0, stock[i] + delta))
+        previous = stock[i]
+        stock[i] = min(caps[i], max(0, previous + delta))
+        if on_change and stock[i] != previous:
+            on_change(i, delta)
 
 
 def simulate(stock, caps, path, move=None):
