@@ -21,6 +21,8 @@ Con Docker Desktop en marcha, ejecuta **docker compose up --build -d** y abre la
 
 Las diapositivas se abren en el navegador en /slides. Las flechas permiten avanzar y retroceder. La demo necesita el panel en otra pestaña.
 
+Al autorizar el traslado se selecciona la estación receptora. Cada rectángulo corresponde a una plaza. Las bicicletas dibujadas indican ocupación, los rectángulos vacíos son plazas libres y el rayado identifica plazas fuera de servicio. El mapa de OpenStreetMap se incluye en el ZIP y funciona sin conexión. La línea naranja sigue las calles de la zona y la furgoneta avanza con el reloj del episodio. La duración sigue siendo la estimación del modelo. En «Actividad del episodio» aparecen las recogidas, las devoluciones y las entregas de la furgoneta. Los nombres son ficticios. Reiniciar borra esta lista y devuelve el inventario a las 18:00.
+
 ## Preguntas que pueden salir
 
 **¿De dónde salen los 23 minutos?** Se suman por estación y por minuto. Dos estaciones bloqueadas a la vez durante cinco minutos suman diez. Los 23 pertenecen a la reproducción sin traslado.

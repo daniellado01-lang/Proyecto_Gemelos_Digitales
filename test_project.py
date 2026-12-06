@@ -60,6 +60,15 @@ class ModelTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             asset.move(dict(action,key="otra"))
 
+    def test_episode_activity(self):
+        asset=Asset(self.h)
+        asset.stock[0]=0
+        asset.path[0]=[(0,-1),(0,1),(0,-1)]
+        asset.step()
+        self.assertEqual([e["kind"] for e in asset.activity],["return","pickup"])
+        asset.reset()
+        self.assertEqual(asset.activity,[])
+
     def test_replay(self):
         a=Asset(self.h)
         for _ in range(36):
