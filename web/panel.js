@@ -6,6 +6,8 @@ const ZoneView = (() => {
   let atlas, stations3d, pins, route, van, cargoLabel, onPick;
   let orderId, routeLength, snapshot, rackKey, feedRun, feedLength;
   const buttons = [];
+  const riders = new Map();
+  let riderLayer, ridePaths, selectedTrip, lastRun, currentStations;
   function svg(parent, name, attrs = {}, text = '') {
     const node = document.createElementNS(svgNS,name);
     for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
@@ -54,6 +56,11 @@ const ZoneView = (() => {
     for(const cx of [-9,10]) svg(icon,'circle',{cx,cy:5,r:3.3,fill:'#223e34',stroke:'#fff'});
     cargoLabel=svg(icon,'text',{x:-6,y:2,'text-anchor':'middle','font-size':9,'font-weight':700,fill:'white'});
     svg(van,'circle',{r:2.5,fill:'#b34d18'});
+    ridePaths=svg(root,'g',{'pointer-events':'none'});
+    riderLayer=svg(root,'g',{id:'moving-bikes'});
+    byId('show-rides').onchange=()=>{
+      if(snapshot) updateRiders(snapshot.frame);
+    };
     requestAnimationFrame(animate);
   }
   function makePins(stations) {
@@ -82,16 +89,65 @@ const ZoneView = (() => {
     if (o) cargoLabel.textContent=frame.cargo;
   }
   function animate() {
-    if (snapshot?.frame.order) {
+    if (snapshot) {
       const {frame,live}=snapshot;
       const order=frame.order;
       const age=frame.running&&live?Math.min(2,Math.max(0,(Date.now()-Date.parse(frame.sent))/1000)):0;
       const minute=frame.minute+Math.min(1,(frame.phase||0)+age/2);
-      const ratio=Math.max(0,Math.min(1,(minute-order.departure)/(order.arrival-order.departure)));
-      const p=route.getPointAtLength(routeLength*ratio);
-      van.setAttribute('transform','translate('+p.x+','+p.y+')');
+      if(order) position(van,route,routeLength,minute,order.departure,order.arrival);
+      for(const {marker,path,length,ride} of riders.values()){
+        position(marker,path,length,minute,ride.start,ride.end);
+      }
     }
     requestAnimationFrame(animate);
+  }
+  function position(marker,path,length,minute,start,end){
+    const ratio=Math.max(0,Math.min(1,(minute-start)/(end-start)));
+    const p=path.getPointAtLength(length*ratio);
+    marker.setAttribute('transform','translate('+p.x+','+p.y+')');
+  }
+  function rideClock(offset){
+    const minutes=18*60+offset;
+    return Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
+  }
+  function updateRiders(frame){
+    const visible=byId('show-rides').checked;
+    const active=visible?frame.cycling:[];
+    if(lastRun!==frame.version[0]){
+      selectedTrip=null;
+      lastRun=frame.version[0];
+    }
+    for(const [id,item] of riders){
+      if(!active.some(r=>r.trip===id)){
+        item.marker.remove();item.path.remove();riders.delete(id);
+      }
+    }
+    if(!riders.has(selectedTrip)) selectedTrip=null;
+    for(const ride of active){
+      if(riders.has(ride.trip)) continue;
+      const a=currentStations.findIndex(s=>s.id===ride.origin);
+      const b=currentStations.findIndex(s=>s.id===ride.destination);
+      const title='Bici '+ride.bike+' · '+currentStations[a].name+' → '+currentStations[b].name;
+      const path=svg(ridePaths,'path',{d:lines(atlas.bike_routes[a+'-'+b]),fill:'none',stroke:'#2352ac','stroke-width':4,'stroke-dasharray':'3 5','stroke-opacity':0});
+      const marker=svg(riderLayer,'g',{role:'button',tabindex:0,'aria-label':title,'data-bike':ride.bike});
+      svg(marker,'title',{},title);
+      svg(marker,'circle',{r:13,fill:'#2554a1',stroke:'white','stroke-width':2});
+      const symbol=svg(marker,'g',{color:'white','pointer-events':'none'});
+      symbol.innerHTML=bike;
+      const icon=symbol.firstChild;
+      for(const [k,v] of Object.entries({x:-11,y:-9,width:22,height:18})) icon.setAttribute(k,v);
+      const select=()=>{selectedTrip=ride.trip;updateRiders(snapshot.frame)};
+      marker.onclick=select;
+      marker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
+      riders.set(ride.trip,{marker,path,length:path.getTotalLength(),ride,title});
+    }
+    for(const [id,item] of riders) item.path.setAttribute('stroke-opacity',id===selectedTrip?1:0);
+    const focus=riders.get(selectedTrip);
+    const info=byId('ride-info');
+    info.hidden=!visible;
+    const text=focus?focus.title+' · '+rideClock(focus.ride.start)+'–'+rideClock(focus.ride.end)+' · Recorrido estimado':
+      active.length?'Pulsa una bici azul para ver su recorrido estimado.':'Sin viajes internos en curso.';
+    if(info.textContent!==text)info.textContent=text;
   }
   const bike='<svg aria-hidden="true" viewBox="0 0 42 26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="18" r="6"/><circle cx="33" cy="18" r="6"/><path d="M9 18l8-11 6 11H9m14 0 6-12 4 12M15 7h6m6-4h3l1 4"/></svg>';
   function rack(frame,s,i) {
@@ -119,12 +175,12 @@ const ZoneView = (() => {
     }
     const events=frame.activity||[];
     for(let i=feedLength;i<events.length;i++) {
-      const e=events[i], name=names[(i*7+e.station)%names.length];
+      const e=events[i], name=names[(e.bike ?? (i*7+e.station))%names.length];
       const station=stations[e.station].name;
       const qty=e.quantity+' bicicleta'+(e.quantity===1?'':'s');
       const vanEvent=e.kind==='load'||e.kind==='unload';
       const phrase=vanEvent?'La furgoneta ha '+(e.kind==='load'?'recogido ':'entregado ')+qty:
-        name+' ha '+(e.kind==='pickup'?'cogido':'dejado')+' una bicicleta';
+        name+' ha '+(e.kind==='pickup'?'cogido':'dejado')+(e.bike?' la bici '+e.bike:' una bicicleta');
       const li=document.createElement('li');
       if(vanEvent)li.className='delivery';
       li.dataset.kind=e.kind;
@@ -147,6 +203,8 @@ const ZoneView = (() => {
     });
     rack(f,state.stations[selected],selected);
     updateRoute(f,state.Q);
+    currentStations=state.stations;
+    updateRiders(f);
     feed(f,state.stations);
   }
   return {init,draw};
