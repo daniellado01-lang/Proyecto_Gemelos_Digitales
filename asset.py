@@ -34,7 +34,7 @@ class Asset:
         self.resumed=monotonic()
         self.order=None
         self.activity=[]
-        self.cycling={key:r for key,r in self.rides.items() if r["start"]<=0<r["end"]}
+        self.cycling={}
         self.path=self.h.path(self.begin)
         self.run_id=uuid.uuid4().hex
         self.clock=self.begin
@@ -47,6 +47,10 @@ class Asset:
         events=self.path[self.minute]
         self.minute+=1
         self.clock+=timedelta(minutes=1)
+        for trip in list(self.cycling):
+            ride=self.cycling[trip]
+            if ride["destination"] not in self.h.index and ride["end"]<=self.minute:
+                del self.cycling[trip]
         ids=self.h.trip_ids.get(self.clock,[])
         for idx,event in enumerate(events):
             station,delta=event

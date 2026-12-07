@@ -1,17 +1,85 @@
 [
   {
-    "trip": 1096722,
-    "bike": 443,
-    "origin": 48,
-    "destination": 55,
-    "start": -1,
+    "trip": 1096731,
+    "bike": 334,
+    "origin": 41,
+    "destination": 69,
+    "endpoint": [
+      -122.39547,
+      37.7766
+    ],
+    "start": 3,
+    "end": 22
+  },
+  {
+    "trip": 1096732,
+    "bike": 506,
+    "origin": 55,
+    "destination": 69,
+    "endpoint": [
+      -122.39547,
+      37.7766
+    ],
+    "start": 3,
     "end": 15
+  },
+  {
+    "trip": 1096740,
+    "bike": 394,
+    "origin": 74,
+    "destination": 69,
+    "endpoint": [
+      -122.39547,
+      37.7766
+    ],
+    "start": 5,
+    "end": 18
+  },
+  {
+    "trip": 1096749,
+    "bike": 652,
+    "origin": 55,
+    "destination": 69,
+    "endpoint": [
+      -122.39547,
+      37.7766
+    ],
+    "start": 10,
+    "end": 18
+  },
+  {
+    "trip": 1096751,
+    "bike": 344,
+    "origin": 49,
+    "destination": 65,
+    "endpoint": [
+      -122.402717,
+      37.771058
+    ],
+    "start": 10,
+    "end": 24
+  },
+  {
+    "trip": 1096752,
+    "bike": 581,
+    "origin": 49,
+    "destination": 69,
+    "endpoint": [
+      -122.39547,
+      37.7766
+    ],
+    "start": 11,
+    "end": 18
   },
   {
     "trip": 1096766,
     "bike": 327,
     "origin": 75,
     "destination": 55,
+    "endpoint": [
+      -122.394643,
+      37.789756
+    ],
     "start": 19,
     "end": 21
   },
@@ -20,7 +88,23 @@
     "bike": 400,
     "origin": 49,
     "destination": 51,
+    "endpoint": [
+      -122.391034,
+      37.791464
+    ],
     "start": 28,
     "end": 87
+  },
+  {
+    "trip": 1096777,
+    "bike": 391,
+    "origin": 49,
+    "destination": 67,
+    "endpoint": [
+      -122.417385,
+      37.776619
+    ],
+    "start": 29,
+    "end": 58
   }
 ]

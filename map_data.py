@@ -103,7 +103,28 @@ def build(root):
         for j,end in enumerate(cycle_nodes):
             if i!=j:
                 bike_routes[f"{i}-{j}"]=[points[i]]+[nodes[n] for n in shortest(cycle_graph,start,end)]+[points[j]]
-    return dict(width=round((EAST-WEST)*X_SCALE),height=round((NORTH-SOUTH)*SCALE),
+    # Extiende la geometría hasta el borde visible para las recogidas que salen de la zona.
+    external={}
+    index={s["id"]:i for i,s in enumerate(stations)}
+    for ride in json.loads(Path("data/episode_rides.json").read_text()):
+        if ride["destination"] in index:
+            continue
+        a=index[ride["origin"]]
+        key=f"{a}-{ride['destination']}"
+        if key in external:
+            continue
+        target=project(*ride["endpoint"])
+        candidates=sorted(cycle_graph,key=lambda n:math.dist(nodes[n],target))
+        for end in candidates:
+            try:
+                near=[nodes[n] for n in shortest(cycle_graph,cycle_nodes[a],end)]
+            except ValueError:
+                continue
+            external[key]=[points[a],*near,target]
+            break
+        if key not in external:
+            raise ValueError(f"Sin tramo ciclista para {key}")
+    return dict(width=round((EAST-WEST)*X_SCALE),height=round((NORTH-SOUTH)*SCALE),external=external,
                 points=points,routes=routes,bike_routes=bike_routes,layers=layers,labels={k:v[1:] for k,v in labels.items()},
                 source="© OpenStreetMap contributors · ODbL 1.0")
 
