@@ -45,6 +45,7 @@ def build(root):
     nodes={n.get("id"):project(n.get("lon"),n.get("lat")) for n in root.findall("node")}
     layers=defaultdict(list)
     graph=defaultdict(list)
+    cycle_graph=defaultdict(list)
     snap=set()
     labels={}
     for way in root.findall("way"):
@@ -53,6 +54,19 @@ def build(root):
         pts=[nodes[k] for k in refs if k in nodes]
         if len(pts)<2 or len(pts)!=len(refs): continue
         road=tags.get("highway")
+        bicycle=tags.get("bicycle")
+        allowed = road in (ROAD-{"trunk","trunk_link"}) or road=="cycleway" or (
+            road in ("path","pedestrian","footway") and bicycle in ("yes","designated"))
+        if allowed and bicycle not in ("no","private","dismount") and (
+                tags.get("access") not in ("no","private") or bicycle in ("yes","designated")):
+            direction=tags.get("oneway:bicycle",tags.get("oneway","yes" if tags.get("junction")=="roundabout" else "no"))
+            if "oneway:bicycle" not in tags and any(
+                    v.startswith("opposite") for k,v in tags.items() if k.startswith("cycleway")):
+                direction="no"
+            for a,b in zip(refs,refs[1:]):
+                cost=math.dist(nodes[a],nodes[b])*(.8 if road=="cycleway" else 1)
+                if direction!="-1": cycle_graph[a].append((b,cost))
+                if direction not in ("yes","1","true"): cycle_graph[b].append((a,cost))
         if road in ROAD:
             layers["roads"].append(pts)
             if tags.get("access") not in ("no","private") and tags.get("motor_vehicle")!="no":
@@ -83,8 +97,14 @@ def build(root):
             if i!=j:
                 routes[f"{i}-{j}"]=[points[i]]+[nodes[n] for n in shortest(graph,start,end)]+[points[j]]
     assert layers["roads"] and layers["coast"] and len(routes)==90
+    cycle_nodes=[min(cycle_graph,key=lambda n:math.dist(point,nodes[n])) for point in points]
+    bike_routes={}
+    for i,start in enumerate(cycle_nodes):
+        for j,end in enumerate(cycle_nodes):
+            if i!=j:
+                bike_routes[f"{i}-{j}"]=[points[i]]+[nodes[n] for n in shortest(cycle_graph,start,end)]+[points[j]]
     return dict(width=round((EAST-WEST)*X_SCALE),height=round((NORTH-SOUTH)*SCALE),
-                points=points,routes=routes,layers=layers,labels={k:v[1:] for k,v in labels.items()},
+                points=points,routes=routes,bike_routes=bike_routes,layers=layers,labels={k:v[1:] for k,v in labels.items()},
                 source="© OpenStreetMap contributors · ODbL 1.0")
 
 
