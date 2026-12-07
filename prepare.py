@@ -48,8 +48,19 @@ def prepare():
     (DATA / "stations.json").write_text(json.dumps(zone, indent=2), encoding="utf8")
     ids = {s["id"] for s in zone}
     events = []
+    rides = []
     with source("trip") as file:
         for r in csv.DictReader(file):
+            if (r["Start Date"].startswith("2/17/2016 ") and int(r["Start Terminal"]) in ids
+                    and int(r["End Terminal"]) in ids):
+                departure=datetime.strptime(r["Start Date"],"%m/%d/%Y %H:%M")
+                arrival=datetime.strptime(r["End Date"],"%m/%d/%Y %H:%M")
+                begin=datetime(2016,2,17,18)
+                if departure < datetime(2016,2,17,18,30) and arrival>begin and departure<arrival and r["Start Terminal"]!=r["End Terminal"]:
+                    rides.append(dict(trip=int(r["Trip ID"]),bike=int(r["Bike #"]),
+                                      origin=int(r["Start Terminal"]),destination=int(r["End Terminal"]),
+                                      start=int((departure-begin).total_seconds()//60),
+                                      end=int((arrival-begin).total_seconds()//60)))
             for prefix, effect in [("Start", -1), ("End", 1)]:
                 sid = int(r[prefix + " Terminal"])
                 if sid not in ids:
@@ -62,6 +73,7 @@ def prepare():
         writer.writerow(["time", "station", "effect", "trip"])
         writer.writerows(sorted(events))
     print(len(events), "salidas y llegadas registradas")
+    (DATA/"episode_rides.json").write_text(json.dumps(rides,indent=2),encoding="utf8")
 
 
 def installed(value):

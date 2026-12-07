@@ -1,0 +1,26 @@
+[
+  {
+    "trip": 1096722,
+    "bike": 443,
+    "origin": 48,
+    "destination": 55,
+    "start": -1,
+    "end": 15
+  },
+  {
+    "trip": 1096766,
+    "bike": 327,
+    "origin": 75,
+    "destination": 55,
+    "start": 19,
+    "end": 21
+  },
+  {
+    "trip": 1096773,
+    "bike": 400,
+    "origin": 49,
+    "destination": 51,
+    "start": 28,
+    "end": 87
+  }
+]

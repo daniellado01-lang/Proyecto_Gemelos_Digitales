@@ -15,9 +15,11 @@ class History:
         self.index = {s["id"]: i for i, s in enumerate(self.stations)}
         self.caps = [s["cap"] for s in self.stations]
         self.days = defaultdict(lambda: defaultdict(list))
+        self.trip_ids = defaultdict(list)
         with gzip.open(DATA / "events.csv.gz", "rt") as file:
             for row in csv.DictReader(file):
                 t = datetime.fromisoformat(row["time"])
+                self.trip_ids[t].append(int(row["trip"]))
                 self.days[t.date()][t.hour * 60 + t.minute].append(
                     (self.index[int(row["station"])], int(row["effect"])))
         self.train = []

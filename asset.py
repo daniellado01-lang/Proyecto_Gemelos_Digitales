@@ -1,5 +1,7 @@
 """Activo simulado, reloj, telemetría y ejecución de la orden de traslado."""
 import uuid
+import json
+from prepare import DATA
 from time import monotonic
 from datetime import datetime, timedelta, timezone
 from model import tick
@@ -10,6 +12,7 @@ class Asset:
     def __init__(self, history):
         self.h = history
         self.obs = observations()
+        self.rides={r["trip"]:r for r in json.loads((DATA/"episode_rides.json").read_text())}
         self.reset()
 
     def reset(self):
@@ -31,6 +34,7 @@ class Asset:
         self.resumed=monotonic()
         self.order=None
         self.activity=[]
+        self.cycling={key:r for key,r in self.rides.items() if r["start"]<=0<r["end"]}
         self.path=self.h.path(self.begin)
         self.run_id=uuid.uuid4().hex
         self.clock=self.begin
@@ -43,7 +47,22 @@ class Asset:
         events=self.path[self.minute]
         self.minute+=1
         self.clock+=timedelta(minutes=1)
-        tick(self.stock,self.caps,events,self.record_ride)
+        ids=self.h.trip_ids.get(self.clock,[])
+        for idx,event in enumerate(events):
+            station,delta=event
+            trip=ids[idx] if idx<len(ids) else None
+            before=self.stock[station]
+            tick(self.stock,self.caps,[event])
+            changed=self.stock[station]!=before
+            ride=self.rides.get(trip)
+            if ride and delta<0 and changed:
+                self.cycling[trip]=ride
+            if delta>0:
+                ride=self.cycling.pop(trip,None)
+            if changed:
+                self.record_ride(station,delta)
+                if ride:
+                    self.activity[-1]["bike"]=ride["bike"]
         tick(self.ref,self.caps,events)
         if self.order and self.minute>=self.order["arrival"]:
             b=self.order["b"]
@@ -101,4 +120,4 @@ class Asset:
                     sent=datetime.now(timezone.utc).isoformat(), stock=self.stock.copy(), caps=self.caps.copy(),
                     ref=self.ref.copy(),score=self.score,ref_score=self.ref_score,minute=self.minute,
                     running=self.running,order=self.order,cargo=self.cargo,origin=self.origin,
-                    activity=self.activity.copy(),phase=self.phase())
+                    activity=self.activity.copy(),phase=self.phase(),cycling=list(self.cycling.values()))
