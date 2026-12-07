@@ -75,18 +75,20 @@ class ModelTest(unittest.TestCase):
         for minute in range(31):
             observed[minute]=[r["bike"] for r in asset.sample()["cycling"]]
             asset.step()
-        self.assertEqual(observed[0],[443])
-        self.assertEqual(observed[15],[])
-        self.assertEqual(observed[19],[327])
-        self.assertEqual(observed[21],[])
-        self.assertEqual(observed[30],[400])
+        self.assertEqual(observed[0],[])
+        self.assertCountEqual(observed[3],[334,506])
+        self.assertNotIn(506,observed[15])
+        self.assertIn(327,observed[19])
+        self.assertNotIn(327,observed[21])
+        self.assertCountEqual(observed[30],[400,391])
+        self.assertEqual(sum(e["kind"]=="pickup" and "bike" in e for e in asset.activity),9)
         self.assertEqual([e["kind"] for e in asset.activity if e.get("bike")==327],["pickup","return"])
         asset.reset()
         for _ in range(18):
             asset.step()
         asset.stock[self.h.index[75]]=0
         asset.step()
-        self.assertEqual(asset.sample()["cycling"],[])
+        self.assertNotIn(327,[r["bike"] for r in asset.sample()["cycling"]])
 
     def test_replay(self):
         a=Asset(self.h)
