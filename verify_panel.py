@@ -17,7 +17,7 @@ def main():
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(base + path, data=data, method=method,
                                      headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req,timeout=12) as res:
+        with urllib.request.urlopen(req,timeout=60 if path=="/session" else 12) as res:
             return json.load(res)["value"]
     def wait(fn):
         for _ in range(100):
