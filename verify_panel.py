@@ -45,6 +45,13 @@ def main():
             wait(lambda:js("return document.querySelectorAll('#station-pins g').length===10"))
             js("document.querySelector('[data-cmd=reset]').click()")
             wait(lambda:js("return document.querySelector('#clock').textContent.includes('minuto 0/30')"))
+            wait(lambda:js("return !!document.querySelector('[data-bike=\"443\"]')"))
+            js("document.querySelector('[data-bike=\"443\"]').dispatchEvent(new MouseEvent('click'))")
+            assert "17:59" in js("return document.querySelector('#ride-info').textContent")
+            js("document.querySelector('#show-rides').click()")
+            assert js("return document.querySelector('#moving-bikes').childElementCount")==0
+            js("document.querySelector('#show-rides').click()")
+            bike_position=js("return document.querySelector('[data-bike]').getAttribute('transform')")
             assert js("return document.querySelectorAll('#feed li').length") == 0
             js("document.querySelector('#station-pins g:nth-child(2)').dispatchEvent(new MouseEvent('click'))")
             assert "Steuart" in js("return document.querySelector('#station').textContent")
@@ -59,6 +66,7 @@ def main():
             parked=js("return document.querySelector('#van').getAttribute('transform')")
             js("document.querySelector('[data-cmd=start]').click()")
             wait(lambda:js("return document.querySelector('#van').getAttribute('transform')") != parked)
+            wait(lambda:js("return document.querySelector('[data-bike]').getAttribute('transform')") != bike_position)
             wait(lambda:js("return document.querySelector('#cargo').textContent==='0'"))
             assert js("return document.querySelectorAll('#scene .occupied svg').length") == 4
             assert js("return document.querySelectorAll('#feed [data-kind=unload]').length") == 1
@@ -66,6 +74,16 @@ def main():
             js("document.querySelector('[data-cmd=reset]').click()")
             wait(lambda:js("return document.querySelectorAll('#feed li').length===0"))
             assert js("return document.querySelector('#van').getAttribute('visibility')") == "hidden"
+            for _ in range(19):
+                js("document.querySelector('[data-cmd=step]').click()")
+                wait(lambda:js("return document.querySelector('#clock').textContent").endswith(f"minuto {_+1}/30"))
+            assert js("return document.querySelector('[data-bike]').dataset.bike")=="327"
+            js("document.querySelector('[data-bike]').dispatchEvent(new MouseEvent('click'))")
+            assert "18:21" in js("return document.querySelector('#ride-info').textContent")
+            for minute in (20,21):
+                js("document.querySelector('[data-cmd=step]').click()")
+                wait(lambda:js("return document.querySelector('#clock').textContent").endswith(f"minuto {minute}/30"))
+            assert js("return document.querySelector('#moving-bikes').childElementCount")==0
             command(path+"/url",{"url":"http://127.0.0.1:8765/slides"})
             js("document.querySelector('#next').click()")
             assert "2 / 7" in js("return document.querySelector('#counter').textContent")

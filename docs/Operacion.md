@@ -25,6 +25,8 @@ Al autorizar el traslado se selecciona la estación receptora. Cada rectángulo 
 
 ## Preguntas que pueden salir
 
+**¿Cómo enseño el localizador de bicicletas?** Deja marcada «Ver bicicletas en movimiento» y pulsa la bici azul 443. A las 18:00 ya lleva un minuto de viaje desde Embarcadero at Vallejo. Su ficha muestra el destino y la llegada a las 18:15. Para enseñar un trayecto completo en clase, sigue la bici 327 desde Mechanics Plaza a las 18:19 hasta Temporary Transbay Terminal a las 18:21. Puedes pausar o avanzar un minuto cada vez. El archivo de viajes aporta el número de bicicleta, los dos extremos y los horarios. La línea y la posición entre ellos se estiman a partir de calles y accesos ciclistas de OpenStreetMap. El mapa solo sigue viajes identificados entre dos estaciones distintas de la zona. Una salida bloqueada por falta de stock no inicia el seguimiento.
+
 **¿De dónde salen los 23 minutos?** Se suman por estación y por minuto. Dos estaciones bloqueadas a la vez durante cinco minutos suman diez. Los 23 pertenecen a la reproducción sin traslado.
 
 **¿Por qué no dejar siempre el último valor?** Para predecir el stock a media hora es una referencia difícil de superar. La diferencia es pequeña y el intervalo de incertidumbre incluye cero. Para decidir un traslado necesitamos comparar cómo responde cada estación al mismo movimiento.

@@ -69,6 +69,25 @@ class ModelTest(unittest.TestCase):
         asset.reset()
         self.assertEqual(asset.activity,[])
 
+    def test_tracking_follows_effective_rides(self):
+        asset=Asset(self.h)
+        observed={}
+        for minute in range(31):
+            observed[minute]=[r["bike"] for r in asset.sample()["cycling"]]
+            asset.step()
+        self.assertEqual(observed[0],[443])
+        self.assertEqual(observed[15],[])
+        self.assertEqual(observed[19],[327])
+        self.assertEqual(observed[21],[])
+        self.assertEqual(observed[30],[400])
+        self.assertEqual([e["kind"] for e in asset.activity if e.get("bike")==327],["pickup","return"])
+        asset.reset()
+        for _ in range(18):
+            asset.step()
+        asset.stock[self.h.index[75]]=0
+        asset.step()
+        self.assertEqual(asset.sample()["cycling"],[])
+
     def test_replay(self):
         a=Asset(self.h)
         for _ in range(36):
