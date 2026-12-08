@@ -32,7 +32,11 @@ flowchart TD
 | C4 | Autorizar el traslado y seguir la carga | Comprobar que la orden llega al activo simulado |
 | C5 | Repetir y verificar el episodio | Revisar errores y preparar el siguiente despliegue |
 
-El objetivo es alcanzar el nivel 4 de la guía en el entorno simulado, con recomendación y decisión humana. La red física aporta datos históricos. La decisión del operador modifica exclusivamente el inventario del simulador. El nivel 5 exigiría autonomía y aprendizaje continuo. El proyecto tampoco presupone una entrevista con el operador real.
+El objetivo es alcanzar el nivel 4 de la guía en el entorno simulado, con recomendación y decisión humana. La red física aporta datos históricos. La decisión del operador modifica exclusivamente el inventario del simulador. El nivel 5 exigiría autonomía y aprendizaje continuo.
+
+**Contraste del escenario con un usuario externo.** Marcos, hermano del autor, probó la demo de las 18:00. Al explicar su decisión escribió: «Sí, movería las tres bicicletas de Ferry Building a Steuart at Market». Identificó qué ganaba cada estación: en Steuart pudo haber bicicletas disponibles durante los 15 minutos en que habría estado vacía y en Ferry Building quedaron anclajes libres durante los 8 minutos en que habría estado llena. También siguió la furgoneta en el mapa y consultó su carga.
+
+Marcos distinguió el resultado del episodio de la estimación previa: «En la prueba que vi se evitaron los 23 minutos críticos y, contando todos los escenarios, el ahorro medio fue de 7,40 minutos». Su comentario muestra que un usuario que probaba la demo por primera vez pudo interpretar ambos indicadores y justificar el traslado. Queda por contrastar su utilidad en el trabajo diario de un operador de reequilibrado.
 
 ## 2. Documentos y datos de referencia
 
