@@ -21,6 +21,14 @@ Se exportaron los ficheros versionados con git archive a una carpeta temporal va
 
 Los requisitos REQ-0001 a REQ-0023 cuentan con evidencia local por prueba, análisis o inspección. REQ-0024 se verificó en un segundo equipo con contenedores. El registro del 5 de diciembre conserva los pasos de construcción, despliegue, prueba y parada. [Ejecución en Ubuntu](https://github.com/daniellado01-lang/Proyecto_Gemelos_Digitales/actions/runs/47564592445)
 
+## Verificación del 8 de diciembre de 2026
+
+En Windows se ejecutó `python -m unittest -v` sobre la versión final de la demo. Pasaron las 12 pruebas en 5,48 segundos. Las dos incorporadas desde el ensayo del día 5 comprueban el historial y el seguimiento de bicicletas.
+
+En la prueba del historial se intenta retirar una bici de una estación vacía, se devuelve una y se vuelve a intentar la recogida. Solo la devolución y la recogida que pudo completarse quedan registradas. Al reiniciar, el historial vuelve a estar vacío.
+
+La prueba de seguimiento reproduce los 30 minutos del episodio y registra nueve recogidas. En el minuto 0 no hay bicis en circulación. En el minuto 3 aparecen la 334 y la 506. La prueba comprueba también que la bici 327 desaparece de la lista de bicis en circulación tras su devolución.
+
 ## Incidencias y criterios de aceptación
 
 Una instancia de SQLite quedó abierta al terminar el primer ensayo de desconexión en Windows. El dato se había guardado, pero Windows impedía liberar el archivo de prueba. Se corrigió el cierre explícito de la conexión y volvió a pasar la suite completa.
