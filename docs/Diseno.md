@@ -69,7 +69,9 @@ La fuente pública contiene tres archivos comprimidos del mismo año de servicio
 | Panel | Estado, geometría y respuesta de los modelos | Comparación por estación y autorización |
 | Volumen de datos | Mensajes con hora real de recepción | Últimas lecturas y copias de seguridad |
 
-La jerarquía glTF organiza sistema, zona, estación y anclaje. Cada estación conserva su identificador de origen. Sus nodos emplean posiciones relativas al Ferry Building y la capacidad del inventario. En el panel, seleccionar una estación recupera el nodo, sus anclajes y su señal de bicicletas. El color representa el recuento agregado. La fuente no identifica el anclaje físico que ocupa cada bicicleta. La colocación individual y las dimensiones son esquemáticas. Las coordenadas y capacidades sí proceden del inventario.
+La jerarquía glTF organiza sistema, zona, estación y anclaje. Cada estación conserva su identificador de origen. Sus nodos emplean posiciones relativas al Ferry Building y la capacidad del inventario. En el panel, seleccionar una estación recupera el nodo, sus anclajes y su señal de bicicletas. Cada rectángulo representa un anclaje. Los ocupados muestran una bicicleta y los libres se ven vacíos. La fuente no identifica el anclaje físico que ocupa cada bicicleta. La colocación individual y las dimensiones son esquemáticas. Las coordenadas y capacidades sí proceden del inventario.
+
+El mapa de OpenStreetMap sitúa las diez estaciones y permite seguir la furgoneta durante el traslado. Cuando alguien consigue retirar una bicicleta, aparece un icono que avanza por las calles. Al pulsarlo se ve quién la recogió, a qué hora y en qué estación. Por ejemplo, a las 18:03 Elena recoge la bici 334 en Clay at Battery. El historial recoge las salidas y devoluciones y se limpia al reiniciar. Los nombres son ficticios y las posiciones intermedias se simulan. Los datos históricos aportan las estaciones y las horas de los viajes, pero carecen de lecturas GPS. Por eso el panel muestra la posición simulada sin dibujar por adelantado el recorrido del ciclista.
 
 ## 5. Concepto de ejecución
 
@@ -81,6 +83,8 @@ La jerarquía glTF organiza sistema, zona, estación y anclaje. Cada estación c
 6. La referencia sin intervención recibe los mismos eventos. Al acabar se comparan los minutos críticos acumulados. Son resultados de una reconstrucción contrafactual del episodio.
 
 El orden de eventos con igual minuto es determinista. Agotar existencias impide una salida adicional en esa estación. Los históricos solo describen viajes completados. El prototipo reproduce intentos de llegada y salida en cada extremo y satura el stock local. No sigue al ciclista que se desviaría a otra estación tras encontrarla llena, ni cancela automáticamente la llegada asociada a una salida histórica rechazada. Esta aproximación afecta a escenarios muy saturados.
+
+El episodio dura 30 minutos. El contador «Sin mover bicis» suma un minuto por cada estación que acaba ese minuto vacía o llena. En el ejemplo, Steuart at Market permanece vacía del minuto 5 al 19 (15 minutos) y Ferry Building está llena del 23 al 30 (8 minutos). De ahí salen los 23 del panel. Si dos estaciones coinciden en esa situación, ambas suman. Al mover tres bicicletas de Ferry Building a Steuart at Market al principio, el mismo episodio termina con cero minutos críticos. La carga de la furgoneta se muestra aparte, en bicicletas.
 
 ## 6. Interfaces y calidad
 
