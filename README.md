@@ -8,7 +8,6 @@ En Windows, abre **Iniciar.cmd**. Desde una terminal puedes ejecutar **python se
 
 - [Diseño y concepto de operación](docs/Diseno.md)
 - [Memoria técnica en PDF](docs/Memoria_tecnica.pdf)
-- [Diapositivas en PDF](docs/Presentacion.pdf)
 - [Requisitos y trazabilidad](docs/Requisitos.md)
 - [Modelos y validación temporal](docs/Modelos.md)
 - [Resultados de las pruebas](docs/Pruebas.md)
