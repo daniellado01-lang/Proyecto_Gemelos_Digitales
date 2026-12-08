@@ -4,9 +4,9 @@
 
 ## 1. Alcance y concepto de operación
 
-A las seis de la tarde un operador dispone de una furgoneta y puede hacer un traslado antes de que termine el turno. Una estación con tres bicis podría necesitarlas todas en los próximos minutos. Elegirla solo por encontrarse cerca de la estación receptora deja fuera la mitad de la decisión. El servicio calcula qué pasa en ambos extremos y permite mantener las bicicletas donde están.
+A las seis de la tarde un operador dispone de una furgoneta y puede hacer un traslado antes de que termine el turno. Una estación con tres bicis podría necesitarlas todas en los próximos minutos. Antes de retirar esas tres bicis, interesa saber si la gente que llegue después encontrará alguna disponible. El servicio calcula qué pasa en ambos extremos y permite mantener las bicicletas donde están.
 
-El activo representa diez estaciones próximas al Ferry Building, en San Francisco. Conserva los movimientos que cruzan el límite de la zona. La persona responsable del reparto elige el número de bicicletas, revisa los escenarios y autoriza una orden. El responsable técnico mantiene la fuente de datos y repite la validación al cambiar la configuración. El alcance termina en un único viaje, con hasta seis bicicletas, durante media hora.
+El activo representa diez estaciones próximas al Ferry Building, en San Francisco. Conserva los movimientos que cruzan el límite de la zona. La persona responsable del reparto elige el número de bicicletas, revisa los escenarios y autoriza una orden. El responsable técnico mantiene la fuente de datos y repite la validación al cambiar la configuración. En la demo limité la decisión a un solo traslado de hasta seis bicicletas en media hora.
 
 **Figura 1. Escenario operativo (OV-1). Elaboración propia.**
 
@@ -34,13 +34,13 @@ flowchart TD
 
 El objetivo es alcanzar el nivel 4 de la guía en el entorno simulado, con recomendación y decisión humana. La red física aporta datos históricos. La decisión del operador modifica exclusivamente el inventario del simulador. El nivel 5 exigiría autonomía y aprendizaje continuo.
 
-**Contraste del escenario con un usuario externo.** Marcos, hermano del autor, probó la demo de las 18:00. Al explicar su decisión escribió: «Sí, movería las tres bicicletas de Ferry Building a Steuart at Market». Identificó qué ganaba cada estación: en Steuart pudo haber bicicletas disponibles durante los 15 minutos en que habría estado vacía y en Ferry Building quedaron anclajes libres durante los 8 minutos en que habría estado llena. También siguió la furgoneta en el mapa y consultó su carga.
+**Prueba con un usuario externo.** Mi hermano Marcos probó la demo de las 18:00. Esta fue su decisión: «Sí, movería las tres bicicletas de Ferry Building a Steuart at Market». Según me explicó, el traslado resolvía dos problemas: los 15 minutos sin bicis en Steuart y los 8 minutos sin sitio para devolverlas en Ferry Building. También siguió la furgoneta en el mapa para ver cuántas bicis llevaba.
 
-Marcos distinguió el resultado del episodio de la estimación previa: «En la prueba que vi se evitaron los 23 minutos críticos y, contando todos los escenarios, el ahorro medio fue de 7,40 minutos». Su comentario muestra que un usuario que probaba la demo por primera vez pudo interpretar ambos indicadores y justificar el traslado. Queda por contrastar su utilidad en el trabajo diario de un operador de reequilibrado.
+Así explicó la diferencia entre el resultado de ese día y el ahorro esperado: «En la prueba que vi se evitaron los 23 minutos críticos y, contando todos los escenarios, el ahorro medio fue de 7,40 minutos». Me queda probarlo con alguien que organice estos traslados a diario.
 
 ## 2. Documentos y datos de referencia
 
-Se han usado la guía de construcción de la asignatura, en particular los anexos 10.1 a 10.4, la rúbrica y los materiales de las sesiones 2 y 7. La primera orienta la separación entre percepción, transporte, almacenamiento, modelos y aplicación. La segunda ayuda a decidir qué tarea resuelve cada vista.
+Para el diseño seguí la guía de la asignatura, sobre todo los anexos 10.1 a 10.4. También consulté la rúbrica y los materiales de las sesiones 2 y 7 para organizar las capas del sistema y decidir qué necesitaba ver el operador en el panel.
 
 La fuente pública contiene tres archivos comprimidos del mismo año de servicio. El inventario aporta identificador, nombre, coordenadas y capacidad nominal. Los viajes aportan eventos de salida y llegada. Las mediciones de estado aportan existencias y plazas libres. El extractor comprueba el identificador de contenido Git de los tres archivos y conserva un subconjunto manejable. El repositorio incluye los datos derivados necesarios para la demo.
 
@@ -48,7 +48,7 @@ La fuente pública contiene tres archivos comprimidos del mismo año de servicio
 
 ## 3. Decisiones de diseño
 
-**Infraestructura.** Un portátil ejecuta dos servicios en contenedores o un único lanzador con dos servidores locales. Se usa la biblioteca estándar de Python en el camino de ejecución. La demo puede repetirse sin consultar un feed actual ni depender de las teselas de un mapa externo.
+**Infraestructura.** Un portátil ejecuta dos servicios en contenedores o un único lanzador con dos servidores locales. Para arrancar los servicios basta con la biblioteca estándar de Python. La demo puede repetirse sin consultar un feed actual ni depender de las teselas de un mapa externo.
 
 **Comunicaciones.** El conector consulta una instantánea del activo cada segundo. Elegí HTTP porque solo hay un activo externo y una orden necesita respuesta inmediata. MQTT y Node-RED serían apropiados para incorporar numerosas fuentes y consumidores. Aquí añadirían un broker y otro servicio que habría que arrancar en la defensa. La API y el conector tienen responsabilidades separadas.
 
@@ -56,7 +56,7 @@ La fuente pública contiene tres archivos comprimidos del mismo año de servicio
 
 **Persistencia.** SQLite guarda el mensaje recibido antes de calcular la calidad y servir el panel. El histórico contiene duplicados legítimos cuando el activo está en pausa. La clave de revisión identifica el estado lógico dentro de cada ejecución. El volumen conserva las lecturas después de parar los contenedores. El escenario empieza de nuevo al reiniciar el activo.
 
-**Acceso.** Compose publica el panel en la interfaz local y mantiene el puerto del activo dentro de la red de servicios. El prototipo presupone un operador en un equipo de confianza. El protocolo local carece de TLS y de autenticación individual. Un despliegue compartido requeriría ambos controles y permisos diferenciados para lectura y actuación.
+**Acceso.** Compose publica el panel en la interfaz local y mantiene el puerto del activo dentro de la red de servicios. Diseñé la demo para que la use una persona desde su propio equipo. El protocolo local carece de TLS y de autenticación individual. Un despliegue compartido requeriría ambos controles y permisos diferenciados para lectura y actuación.
 
 ## 4. Arquitectura y maqueta
 
@@ -86,7 +86,7 @@ El mapa de OpenStreetMap sitúa las diez estaciones y permite seguir la furgonet
 5. Las bicis pasan a la furgoneta. El vehículo parte del punto de recogida. La demora combina dos minutos de manipulación con el recorrido aproximado a 12 km/h. Si al llegar se han ocupado las plazas, la carga pendiente permanece a bordo y se intenta descargar en el siguiente minuto.
 6. La referencia sin intervención recibe los mismos eventos. Al acabar se comparan los minutos críticos acumulados. Son resultados de una reconstrucción contrafactual del episodio.
 
-El orden de eventos con igual minuto es determinista. Agotar existencias impide una salida adicional en esa estación. Los históricos solo describen viajes completados. El prototipo reproduce intentos de llegada y salida en cada extremo y satura el stock local. No sigue al ciclista que se desviaría a otra estación tras encontrarla llena, ni cancela automáticamente la llegada asociada a una salida histórica rechazada. Esta aproximación afecta a escenarios muy saturados.
+Si dos eventos coinciden en el mismo minuto, el simulador los procesa siempre en el mismo orden. Cuando se acaba la última bici, la siguiente persona que intenta coger una se queda sin ella. Los históricos solo describen viajes completados. El prototipo reproduce intentos de llegada y salida en cada extremo y satura el stock local. No sigue al ciclista que se desviaría a otra estación tras encontrarla llena, ni cancela automáticamente la llegada asociada a una salida histórica rechazada. Esta aproximación afecta a escenarios muy saturados.
 
 El episodio dura 30 minutos. El contador «Sin mover bicis» suma un minuto por cada estación que acaba ese minuto vacía o llena. En el ejemplo, Steuart at Market permanece vacía del minuto 5 al 19 (15 minutos) y Ferry Building está llena del 23 al 30 (8 minutos). De ahí salen los 23 del panel. Si dos estaciones coinciden en esa situación, ambas suman. Al mover tres bicicletas de Ferry Building a Steuart at Market al principio, el mismo episodio termina con cero minutos críticos. La carga de la furgoneta se muestra aparte, en bicicletas.
 
@@ -124,7 +124,7 @@ Si el conector pierde el activo, conserva la última muestra, marca Q como falsa
 
 La matriz de requisitos relaciona las capacidades de la tabla 1 con cada componente y su evidencia. Los ensayos automáticos comprueban el flujo HTTP completo, el rechazo de órdenes, la conservación de carga y el comportamiento ante una desconexión. La calibración y la evaluación temporal se detallan en las fichas de modelos.
 
-El mantenedor técnico revisará cada nueva versión del inventario, ejecutará las pruebas al cambiar código y repetirá la validación si cambian la fuente, la zona o el horario. El operador comprobará la última recepción antes de cada sesión. Tras una incidencia se conserva el histórico, se anota el episodio y se reproduce la orden con el mismo inventario. El mantenimiento propuesto contempla una copia semanal durante el uso y una prueba mensual de restauración.
+El mantenedor técnico revisará cada nueva versión del inventario, ejecutará las pruebas al cambiar código y repetirá la validación si cambian la fuente, la zona o el horario. El operador comprobará la última recepción antes de cada sesión. Tras una incidencia se conserva el histórico, se anota el episodio y se reproduce la orden con el mismo inventario. Mientras se use el sistema, propongo hacer una copia semanal y comprobar una vez al mes que se puede restaurar.
 
 ## 8. Notas y acrónimos
 

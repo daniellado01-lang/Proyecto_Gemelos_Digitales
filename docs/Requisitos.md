@@ -1,6 +1,6 @@
 # Matriz de requisitos y verificación
 
-Las capacidades C1 a C5 están definidas en el CONOPS del documento de diseño. Cada fila enlaza la necesidad del operador con el componente que la resuelve y con una comprobación repetible. Las cifras de validación corresponden al subconjunto incluido en esta versión.
+En el concepto de operación (CONOPS) agrupé lo que necesita el operador en cinco capacidades, de C1 a C5. En la tabla indico qué componente cubre cada requisito y cómo comprobarlo. Las cifras de validación corresponden al subconjunto incluido en esta versión.
 
 | ID | Origen | Requisito | Prioridad | Componente | Método y evidencia | Entorno |
 |---|---|---|---|---|---|---|

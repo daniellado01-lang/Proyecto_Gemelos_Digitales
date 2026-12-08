@@ -2,7 +2,7 @@
 
 ## Ensayo desde una copia limpia
 
-Se exportaron los ficheros versionados con git archive a una carpeta temporal vacía de Windows. Desde esa copia se ejecutaron los diez tests, se arrancó el servidor y se reprodujo el episodio mediante HTTP. No se usaron los archivos comprimidos de origen ni la base de datos de desarrollo. La prueba funcionó con el subconjunto histórico que recibirá quien descargue el proyecto.
+Para comprobar qué pasaría al descargar el proyecto, preparé una carpeta vacía en Windows con los archivos de `git archive`. Desde esa copia pasaron las diez pruebas de la primera versión. El servidor pudo reproducir el episodio por HTTP usando solo los datos incluidos en el repositorio.
 
 **Tabla 1. Comprobaciones ejecutadas el 5 de diciembre de 2026. Elaboración propia.**
 
@@ -23,7 +23,7 @@ Los requisitos REQ-0001 a REQ-0023 cuentan con evidencia local por prueba, anál
 
 ## Verificación del 8 de diciembre de 2026
 
-En Windows se ejecutó `python -m unittest -v` sobre la versión final de la demo. Pasaron las 12 pruebas en 5,48 segundos. Las dos incorporadas desde el ensayo del día 5 comprueban el historial y el seguimiento de bicicletas.
+La última comprobación en Windows se hizo con `python -m unittest -v`. Pasaron las 12 pruebas en 5,48 segundos. Las dos incorporadas desde el ensayo del día 5 comprueban el historial y el seguimiento de bicicletas.
 
 En la prueba del historial se intenta retirar una bici de una estación vacía, se devuelve una y se vuelve a intentar la recogida. Solo la devolución y la recogida que pudo completarse quedan registradas. Al reiniciar, el historial vuelve a estar vacío.
 
@@ -31,9 +31,9 @@ La prueba de seguimiento reproduce los 30 minutos del episodio y registra nueve 
 
 ## Incidencias y criterios de aceptación
 
-Una instancia de SQLite quedó abierta al terminar el primer ensayo de desconexión en Windows. El dato se había guardado, pero Windows impedía liberar el archivo de prueba. Se corrigió el cierre explícito de la conexión y volvió a pasar la suite completa.
+Una instancia de SQLite quedó abierta al terminar el primer ensayo de desconexión en Windows. El dato se había guardado, pero Windows impedía liberar el archivo de prueba. Tras añadir el cierre explícito de la conexión, volvieron a pasar todas las pruebas.
 
-El MAE de stock mejora en 0,006 bicicletas respecto a persistencia. El intervalo por días incluye cero. Se acepta el modelo para la comparación experimental de decisiones. Antes de usarlo para fijar turnos reales convendría repetir la evaluación con más meses y separar los festivos. El MAE de reconstrucción con los viajes ya conocidos es 0,2834 bicicletas.
+El MAE de stock mejora en 0,006 bicicletas respecto a persistencia. El intervalo por días incluye cero. Con ese margen, usaría el modelo para comparar traslados en la simulación. Antes de usarlo para fijar turnos reales convendría repetir la evaluación con más meses y separar los festivos. El MAE de reconstrucción con los viajes ya conocidos es 0,2834 bicicletas.
 
 ## Mantenimiento
 
